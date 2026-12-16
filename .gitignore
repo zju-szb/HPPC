@@ -37,6 +37,12 @@ compile_commands.json
 *.pcd
 *.ply
 *.zip
+__pycache__/
+*.pyc
+/.venv/
+/benchmark/*.csv
+/benchmark/data/
+/benchmark/out/
 
 # Machine-specific configuration and unpublished notes
 .env

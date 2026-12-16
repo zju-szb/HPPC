@@ -95,7 +95,11 @@ Use `length_scale = 1.0` indoors or `6.0` for KITTI. Check `result.selected_inde
 - The benchmark inputs use FPFH histograms, unit-length FCGF descriptors and 256-dimensional GeoTransformer backbone features. The input loader does not renormalize the features.
 - Indoor pruning retains up to 64 hypotheses with a separation threshold of 0.14 m. Up to 24 are preselected, with the reference hypothesis added if absent. Comparisons use at most 128 queries per scan and a local search radius of 0.16 m.
 
-The synthetic examples exercise the solver. Reproducing the benchmark tables also requires the original point clouds, descriptors, correspondences and evaluation protocol.
+## Benchmark data and evaluation
+
+The [benchmark guide](benchmark/README.md) covers all eight configurations on 3DLoMatch, 3DMatch and KITTI. The companion dataset packages the sampled point clouds, aligned descriptors and ordered correspondences together. No third-party model downloads or feature extraction are needed to run these inputs. The C++ solver uses no ground truth. A separate command computes recall and mean pose errors from its output.
+
+The optional benchmark scripts require Python 3.9 or later and NumPy. The dataset is staged for deposit. A permanent data link will be added once the record is released.
 
 ## Source layout
 
@@ -107,5 +111,6 @@ The synthetic examples exercise the solver. Reproducing the benchmark tables als
 | Pairwise verification and global ranking | [local_matching.cpp](src/local_matching.cpp), [ranking.cpp](src/ranking.cpp) |
 | Surface refinement | [refinement.cpp](src/refinement.cpp) |
 | CLI and tests | [app/main.cpp](app/main.cpp), [tests](tests) |
+| Input conversion and evaluation | [benchmark](benchmark) |
 
 See [third-party notices](THIRD_PARTY_NOTICES.md) for dependency attribution and licensing.
