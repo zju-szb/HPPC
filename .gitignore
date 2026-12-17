@@ -27,6 +27,8 @@ compile_commands.json
 
 # Keep the small synthetic inputs in tests/data under version control.
 /data/
+/raw/
+/prepared/
 /datasets/
 /results/
 /outputs/

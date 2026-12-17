@@ -1,0 +1,8 @@
+numpy==1.26.4
+scipy==1.13.1
+easydict==1.13
+jaxtyping==0.3.2
+msgpack==1.1.1
+pybind11==2.13.6
+plyfile==1.1.2
+packaging==24.2

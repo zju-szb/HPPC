@@ -2,6 +2,8 @@
 
 **Low-Overlap Point Cloud Registration via Pruning and Pairwise Comparison of Pose Hypotheses**
 
+[Benchmark guide](benchmark/README.md) · [Benchmark data on Hugging Face](https://huggingface.co/datasets/zju-shi/HPPC)
+
 Hypothesis Pruning and Pairwise Comparison (HPPC) estimates a rigid transformation from a source scan to a target scan. Given point coordinates, local descriptors and initial correspondences, it retains distinct alignments using spatial support in both scans and near-duplicate suppression. Each pair of poses determines which local matches can be compared. HPPC ranks the poses on a comparison graph and refines the selected alignment.
 
 The repository provides a C++17 library, a command-line tool and synthetic examples. Registration runs on the CPU. Feature extraction and initial correspondence generation take place upstream.
@@ -97,9 +99,11 @@ Use `length_scale = 1.0` indoors or `6.0` for KITTI. Check `result.selected_inde
 
 ## Benchmark data and evaluation
 
-The [benchmark guide](benchmark/README.md) covers all eight configurations on 3DLoMatch, 3DMatch and KITTI. The companion dataset packages the sampled point clouds, aligned descriptors and ordered correspondences together. No third-party model downloads or feature extraction are needed to run these inputs. The C++ solver uses no ground truth. A separate command computes recall and mean pose errors from its output.
+The [benchmark guide](benchmark/README.md) lists the original downloads for all eight configurations on 3DLoMatch, 3DMatch and KITTI. Prepare a single pair or an entire configuration locally. The scripts preserve the published pair directions and descriptor-specific ordering. Reference poses are used only for evaluation.
 
-The optional benchmark scripts require Python 3.9 or later and NumPy. The dataset is staged for deposit. A permanent data link will be added once the record is released.
+The [Hugging Face supplements](https://huggingface.co/datasets/zju-shi/HPPC/tree/main) provide precomputed features and match indices. [Choose the files for your configuration](benchmark/README.md#hugging-face-supplements). All four indoor FPFH and FCGF configurations use the original providers' files directly.
+
+The conversion and evaluation scripts use Python 3.9+ and NumPy. The guide describes additional dependencies for generating features and matching GeoTransformer descriptors.
 
 ## Source layout
 

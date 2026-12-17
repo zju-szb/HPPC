@@ -32,7 +32,7 @@ def read_manifest(folder, path):
             for candidate in ("HPPC/benchmark/pairs.csv", "HPPC_reproduction_kit/pairs.csv"):
                 if candidate in z.namelist():
                     return z.read(candidate).decode("utf-8-sig")
-    raise FileNotFoundError("Put HPPC_reproduction_kit.zip beside the data or pass --manifest pairs.csv")
+    raise FileNotFoundError("Run prepare.py first or pass --manifest pairs.csv")
 
 
 def configuration(args):
@@ -40,13 +40,16 @@ def configuration(args):
     reader = csv.DictReader(io.StringIO(read_manifest(folder, args.manifest)))
     rows = [r for r in reader if r["dataset"] == args.dataset and r["descriptor"] == args.descriptor]
     count = {"3DLoMatch": 1781, "3DMatch": 1623, "KITTI": 555}[args.dataset]
-    if not rows or [int(r["index"]) for r in rows] != list(range(count)):
-        raise ValueError("Incomplete or unsupported configuration")
-    if args.index is None:
-        return rows
-    if not 0 <= args.index < count:
-        raise ValueError(f"Expected a pair index between 0 and {count - 1}")
-    return [rows[args.index]]
+    if args.index is not None:
+        if not 0 <= args.index < count:
+            raise ValueError(f"Expected a pair index between 0 and {count - 1}")
+        selected = [r for r in rows if int(r["index"]) == args.index]
+        if len(selected) != 1:
+            raise ValueError("Expected exactly one manifest row for this pair")
+        return selected
+    if [int(r["index"]) for r in rows] != list(range(count)):
+        raise ValueError("Incomplete configuration. For a single pair, supply --index.")
+    return rows
 
 
 def safe_file(folder, name):
@@ -102,7 +105,11 @@ def run(args, rows):
 def evaluate(args, rows):
     with ZipFile(args.ground_truth) as z:
         name = args.dataset + "_" + args.descriptor + ".csv"
-        refs = list(csv.DictReader(io.StringIO(z.read(name).decode("utf-8-sig"))))
+        refs = {}
+        for ref in csv.DictReader(io.StringIO(z.read(name).decode("utf-8-sig"))):
+            if ref["index"] in refs:
+                raise ValueError("Duplicate reference index " + ref["index"])
+            refs[ref["index"]] = ref
     with args.predictions.open(encoding="utf-8-sig", newline="") as f:
         predictions = list(csv.DictReader(f))
     if len(rows) != len(predictions):
@@ -112,7 +119,9 @@ def evaluate(args, rows):
     for r, p in zip(rows, predictions):
         if (p["dataset"], p["descriptor"]) != (args.dataset, args.descriptor):
             raise ValueError("Predictions belong to a different benchmark configuration")
-        g = refs[int(r["index"])]
+        if r["index"] not in refs:
+            raise ValueError("Missing reference for " + r["pair_id"])
+        g = refs[r["index"]]
         if any((x["index"], x["pair_id"]) != (r["index"], r["pair_id"]) for x in (p, g)):
             raise ValueError("Directed pair identity mismatch")
         if p["status"] == "no_pose":
